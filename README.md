@@ -9,6 +9,7 @@ Upload any file from your n8n workflow and get back a permanent public URL. No S
 | Operation | Description |
 |-----------|-------------|
 | **Upload File** | Upload a binary file and get a public CDN URL |
+| **Upload Base64** | Upload a base64 string or data URL without converting it to binary first |
 | **List Files** | List your uploaded files with pagination |
 | **Get File** | Get details of a specific file by ID |
 | **Delete File** | Delete a file by ID |
@@ -44,7 +45,12 @@ npm install n8n-nodes-filepost
 2. Connect it to the **FilePost** node
 3. Set operation to **Upload File**
 4. Set the binary property name (default: `data`)
-5. Run — you get back a JSON response with `url`, `file_id`, `size`, and `content_type`
+5. Optionally set an expiry such as `24h` or expose the filename in the URL
+6. Run — you get back a JSON response with `url`, `file_id`, `size`, `content_type`, and `expires_at`
+
+### Upload base64 content
+
+Use **Upload Base64** when an AI, webhook, or database node returns a base64 string or data URL. Map the string, set the filename and content type, and FilePost returns the same public URL response without an intermediate conversion node.
 
 ### Response example
 

@@ -37,8 +37,14 @@ export class FilePost implements INodeType {
 					{
 						name: 'Upload File',
 						value: 'upload',
-						description: 'Uploads a file and returns a public URL',
+						description: 'Uploads binary data and returns a public URL',
 						action: 'Upload file',
+					},
+					{
+						name: 'Upload Base64',
+						value: 'uploadBase64',
+						description: 'Uploads a base64 string and returns a public URL',
+						action: 'Upload base64 file',
 					},
 					{
 						name: 'List Files',
@@ -60,6 +66,83 @@ export class FilePost implements INodeType {
 					},
 				],
 				default: 'upload',
+			},
+			{
+				displayName: 'Base64 Data',
+				name: 'base64Data',
+				type: 'string',
+				typeOptions: { rows: 4 },
+				default: '',
+				required: true,
+				displayOptions: {
+					show: {
+						operation: ['uploadBase64'],
+					},
+				},
+				description: 'Base64 content or a data URL, for example ={{$json.data}}',
+			},
+			{
+				displayName: 'File Name',
+				name: 'fileName',
+				type: 'string',
+				default: 'upload.bin',
+				required: true,
+				displayOptions: {
+					show: {
+						operation: ['uploadBase64'],
+					},
+				},
+			},
+			{
+				displayName: 'Content Type',
+				name: 'contentType',
+				type: 'string',
+				default: 'application/octet-stream',
+				required: true,
+				displayOptions: {
+					show: {
+						operation: ['uploadBase64'],
+					},
+				},
+			},
+			{
+				displayName: 'Expiry',
+				name: 'expiresIn',
+				type: 'string',
+				default: '',
+				placeholder: '7d',
+				displayOptions: {
+					show: {
+						operation: ['upload', 'uploadBase64'],
+					},
+				},
+				description: 'Optional lifetime such as 30s, 24h, or 7d. Leave blank for no automatic deletion.',
+			},
+			{
+				displayName: 'Filename in URL',
+				name: 'filenameMode',
+				type: 'options',
+				options: [
+					{
+						name: 'Use Account Default',
+						value: '',
+					},
+					{
+						name: 'Hidden (Download)',
+						value: 'download',
+					},
+					{
+						name: 'Visible (Public)',
+						value: 'public',
+					},
+				],
+				default: '',
+				displayOptions: {
+					show: {
+						operation: ['upload', 'uploadBase64'],
+					},
+				},
+				description: 'Whether the original filename appears in the public URL',
 			},
 			// Upload fields
 			{
@@ -139,11 +222,39 @@ export class FilePost implements INodeType {
 
 					const formData = new FormData();
 					formData.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }), fileName);
+					const expiresIn = this.getNodeParameter('expiresIn', i) as string;
+					const filenameMode = this.getNodeParameter('filenameMode', i) as string;
+					if (expiresIn) formData.append('expires_in', expiresIn);
+					if (filenameMode) formData.append('filename_mode', filenameMode);
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'POST',
 						url: `${baseUrl}/upload`,
 						body: formData,
+						headers: { 'X-FilePost-Integration': 'n8n' },
+						json: true,
+					});
+
+					returnData.push({ json: response as any });
+
+				} else if (operation === 'uploadBase64') {
+					const data = this.getNodeParameter('base64Data', i) as string;
+					const filename = this.getNodeParameter('fileName', i) as string;
+					const contentType = this.getNodeParameter('contentType', i) as string;
+					const expiresIn = this.getNodeParameter('expiresIn', i) as string;
+					const filenameMode = this.getNodeParameter('filenameMode', i) as string;
+					const body: Record<string, string> = {
+						data_base64: data,
+						filename,
+						content_type: contentType,
+					};
+					if (expiresIn) body.expires_in = expiresIn;
+					if (filenameMode) body.filename_mode = filenameMode;
+
+					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
+						method: 'POST',
+						url: `${baseUrl}/upload/base64`,
+						body,
 						headers: { 'X-FilePost-Integration': 'n8n' },
 						json: true,
 					});
