@@ -5,13 +5,17 @@ import {
 	INodeTypeDescription,
 	JsonObject,
 	NodeApiError,
+	NodeConnectionTypes,
 } from 'n8n-workflow';
 
 export class FilePost implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'FilePost',
 		name: 'filePost',
-		icon: 'file:filepost.svg',
+			icon: {
+				light: 'file:filepost.svg',
+				dark: 'file:filepost.svg',
+			},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
@@ -19,8 +23,9 @@ export class FilePost implements INodeType {
 		defaults: {
 			name: 'FilePost',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+			inputs: [NodeConnectionTypes.Main],
+			outputs: [NodeConnectionTypes.Main],
+			usableAsTool: true,
 		credentials: [
 			{
 				name: 'filePostApi',
@@ -33,36 +38,36 @@ export class FilePost implements INodeType {
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
-				options: [
-					{
-						name: 'Upload File',
-						value: 'upload',
-						description: 'Uploads binary data and returns a public URL',
-						action: 'Upload file',
-					},
-					{
-						name: 'Upload Base64',
-						value: 'uploadBase64',
-						description: 'Uploads a base64 string and returns a public URL',
-						action: 'Upload base64 file',
-					},
+					options: [
+						{
+							name: 'Delete File',
+							value: 'delete',
+							description: 'Deletes a file',
+							action: 'Delete file',
+						},
+						{
+							name: 'Get File',
+							value: 'get',
+							description: 'Gets details for a specific file',
+							action: 'Get file details',
+						},
 					{
 						name: 'List Files',
 						value: 'list',
 						description: 'Lists uploaded files',
 						action: 'List files',
 					},
-					{
-						name: 'Get File',
-						value: 'get',
-						description: 'Gets details for a specific file',
-						action: 'Get file details',
-					},
-					{
-						name: 'Delete File',
-						value: 'delete',
-						description: 'Deletes a file',
-						action: 'Delete file',
+						{
+							name: 'Upload Base64',
+							value: 'uploadBase64',
+							description: 'Uploads a base64 string and returns a public URL',
+							action: 'Upload base64 file',
+						},
+						{
+							name: 'Upload File',
+							value: 'upload',
+							description: 'Uploads binary data and returns a public URL',
+							action: 'Upload file',
 					},
 				],
 				default: 'upload',
@@ -79,7 +84,7 @@ export class FilePost implements INodeType {
 						operation: ['uploadBase64'],
 					},
 				},
-				description: 'Base64 content or a data URL, for example ={{$json.data}}',
+				description: 'Base64 content or a data URL from the previous node',
 			},
 			{
 				displayName: 'File Name',
@@ -235,7 +240,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any });
+					returnData.push({ json: response as any, pairedItem: { item: i } });
 
 				} else if (operation === 'uploadBase64') {
 					const data = this.getNodeParameter('base64Data', i) as string;
@@ -259,7 +264,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any });
+					returnData.push({ json: response as any, pairedItem: { item: i } });
 
 				} else if (operation === 'list') {
 					const page = this.getNodeParameter('page', i) as number;
@@ -272,7 +277,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any });
+					returnData.push({ json: response as any, pairedItem: { item: i } });
 
 				} else if (operation === 'get') {
 					const fileId = this.getNodeParameter('fileId', i) as string;
@@ -283,7 +288,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any });
+					returnData.push({ json: response as any, pairedItem: { item: i } });
 
 				} else if (operation === 'delete') {
 					const fileId = this.getNodeParameter('fileId', i) as string;
@@ -294,11 +299,14 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any });
+					returnData.push({ json: response as any, pairedItem: { item: i } });
 				}
 			} catch (error) {
 				if (this.continueOnFail()) {
-					returnData.push({ json: { error: (error as Error).message } });
+					returnData.push({
+						json: { error: (error as Error).message },
+						pairedItem: { item: i },
+					});
 					continue;
 				}
 				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });

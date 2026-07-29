@@ -2,12 +2,14 @@ import {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
 export class FilePostApi implements ICredentialType {
 	name = 'filePostApi';
 	displayName = 'FilePost API';
+	icon: Icon = 'file:../nodes/FilePost/filepost.svg';
 	documentationUrl = 'https://filepost.dev/docs';
 	properties: INodeProperties[] = [
 		{
