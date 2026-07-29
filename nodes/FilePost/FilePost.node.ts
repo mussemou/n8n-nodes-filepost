@@ -14,7 +14,7 @@ export class FilePost implements INodeType {
 		name: 'filePost',
 			icon: {
 				light: 'file:filepost.svg',
-				dark: 'file:filepost.svg',
+				dark: 'file:filepost.dark.svg',
 			},
 		group: ['transform'],
 		version: 1,

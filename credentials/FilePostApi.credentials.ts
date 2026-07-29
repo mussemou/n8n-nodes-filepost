@@ -9,7 +9,10 @@ import {
 export class FilePostApi implements ICredentialType {
 	name = 'filePostApi';
 	displayName = 'FilePost API';
-	icon: Icon = 'file:../nodes/FilePost/filepost.svg';
+	icon: Icon = {
+		light: 'file:../nodes/FilePost/filepost.svg',
+		dark: 'file:../nodes/FilePost/filepost.dark.svg',
+	};
 	documentationUrl = 'https://filepost.dev/docs';
 	properties: INodeProperties[] = [
 		{
