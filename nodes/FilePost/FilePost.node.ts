@@ -19,7 +19,7 @@ export class FilePost implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Uploads files and returns public URLs',
+		description: 'Turns binary or base64 files into public CDN URLs',
 		defaults: {
 			name: 'FilePost',
 		},

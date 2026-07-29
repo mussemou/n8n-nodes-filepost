@@ -1,17 +1,20 @@
 {
   "name": "n8n-nodes-filepost",
   "version": "0.2.2",
-  "description": "n8n community node for FilePost. Upload files and get public URLs instantly.",
+  "description": "Turn n8n binary or base64 files into public CDN URLs with FilePost.",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
     "file upload",
     "file hosting",
     "public url",
-    "cdn"
+    "cdn",
+    "binary data",
+    "base64",
+    "automation"
   ],
   "license": "MIT",
-  "homepage": "https://filepost.dev",
+  "homepage": "https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=package_homepage",
   "author": {
     "name": "FilePost",
     "email": "support@filepost.dev"

@@ -13,7 +13,8 @@ export class FilePostApi implements ICredentialType {
 		light: 'file:../nodes/FilePost/filepost.svg',
 		dark: 'file:../nodes/FilePost/filepost.dark.svg',
 	};
-	documentationUrl = 'https://filepost.dev/docs';
+	documentationUrl =
+		'https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=credential&utm_campaign=n8n_node&utm_content=credential_help';
 	properties: INodeProperties[] = [
 		{
 			displayName: 'API Key',
@@ -22,7 +23,7 @@ export class FilePostApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			placeholder: 'fh_...',
-			description: 'Your FilePost API key. Get one free at filepost.dev',
+			description: 'Your FilePost API key. Get one free at filepost.dev/integrations/n8n',
 		},
 	];
 	authenticate: IAuthenticateGeneric = {

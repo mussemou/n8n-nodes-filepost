@@ -1,6 +1,6 @@
 # n8n-nodes-filepost
 
-This is an [n8n](https://n8n.io/) community node for [FilePost](https://filepost.dev) — a file upload API that gives you instant public CDN URLs.
+This is the verified n8n Cloud community node for [FilePost](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=readme_intro) — a file upload API that gives you instant public CDN URLs.
 
 Upload any file from your n8n workflow and get back a permanent public URL. No S3 buckets, no storage config.
 
@@ -16,16 +16,21 @@ Upload any file from your n8n workflow and get back a permanent public URL. No S
 
 ## Credentials
 
-You need a FilePost API key. Get one free at [filepost.dev](https://filepost.dev).
+You need a FilePost API key. [Create one free on the n8n setup page](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=credential_setup).
 
-1. Go to [filepost.dev](https://filepost.dev)
+1. Open the [FilePost n8n setup page](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=credential_setup)
 2. Enter your email to get a free API key
 3. In n8n, go to **Credentials** > **New** > **FilePost API**
 4. Paste your API key
 
 ## Installation
 
-### In n8n (recommended)
+### In n8n Cloud (recommended)
+
+Search for **FilePost** directly from the workflow canvas, add the verified
+community node, and create or select a FilePost credential.
+
+### In self-hosted n8n
 
 1. Go to **Settings** > **Community Nodes**
 2. Search for `n8n-nodes-filepost`
@@ -48,6 +53,12 @@ npm install n8n-nodes-filepost
 5. Optionally set an expiry such as `24h` or expose the filename in the URL
 6. Run — you get back a JSON response with `url`, `file_id`, `size`, `content_type`, and `expires_at`
 
+Prefer to start from a working example? Download one of the tested starters:
+
+- [Webhook file → public URL](https://filepost.dev/static/workflows/n8n/webhook-binary-to-public-url.json)
+- [Remote file → permanent URL](https://filepost.dev/static/workflows/n8n/remote-file-to-public-url.json)
+- [Base64 → public URL](https://filepost.dev/static/workflows/n8n/base64-to-public-url.json)
+
 ### Upload base64 content
 
 Use **Upload Base64** when an AI, webhook, or database node returns a base64 string or data URL. Map the string, set the filename and content type, and FilePost returns the same public URL response without an intermediate conversion node.
@@ -67,13 +78,13 @@ Use **Upload Base64** when an AI, webhook, or database node returns a base64 str
 
 | Plan | Price | Uploads/mo | Max File Size |
 |------|-------|-----------|---------------|
-| Free | $0 | 300 | 50MB |
-| Starter | $9/mo | 5,000 | 200MB |
-| Pro | $29/mo | 25,000 | 500MB |
+| Free | $0 | 15 immediately / 50 after email verification | 50MB |
+| Starter | $9/mo | 1,500 | 200MB |
+| Pro | $29/mo | 7,500 | 500MB |
 
 ## Links
 
-- [FilePost Homepage](https://filepost.dev)
+- [FilePost n8n setup](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=readme_links)
 - [API Documentation](https://filepost.dev/docs)
 - [Blog](https://filepost.dev/blog)
 
