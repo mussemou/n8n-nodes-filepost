@@ -1,4 +1,5 @@
 import {
+	IDataObject,
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeType,
@@ -110,45 +111,6 @@ export class FilePost implements INodeType {
 					},
 				},
 			},
-			{
-				displayName: 'Expiry',
-				name: 'expiresIn',
-				type: 'string',
-				default: '',
-				placeholder: '7d',
-				displayOptions: {
-					show: {
-						operation: ['upload', 'uploadBase64'],
-					},
-				},
-				description: 'Optional lifetime such as 30s, 24h, or 7d. Leave blank for no automatic deletion.',
-			},
-			{
-				displayName: 'Filename in URL',
-				name: 'filenameMode',
-				type: 'options',
-				options: [
-					{
-						name: 'Use Account Default',
-						value: '',
-					},
-					{
-						name: 'Hidden (Download)',
-						value: 'download',
-					},
-					{
-						name: 'Visible (Public)',
-						value: 'public',
-					},
-				],
-				default: '',
-				displayOptions: {
-					show: {
-						operation: ['upload', 'uploadBase64'],
-					},
-				},
-				description: 'Whether the original filename appears in the public URL',
-			},
 			// Upload fields
 			{
 				displayName: 'Input Binary Field',
@@ -162,6 +124,49 @@ export class FilePost implements INodeType {
 					},
 				},
 				description: 'Name of the binary property containing the file to upload',
+			},
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						operation: ['upload', 'uploadBase64'],
+					},
+				},
+				options: [
+					{
+						displayName: 'Expiry',
+						name: 'expiresIn',
+						type: 'string',
+						default: '',
+						placeholder: '7d',
+						description: 'Optional lifetime such as 30s, 24h, or 7d. Leave blank for no automatic deletion.',
+					},
+					{
+						displayName: 'Filename in URL',
+						name: 'filenameMode',
+						type: 'options',
+						options: [
+							{
+								name: 'Use Account Default',
+								value: '',
+							},
+							{
+								name: 'Hidden (Download)',
+								value: 'download',
+							},
+							{
+								name: 'Visible (Public)',
+								value: 'public',
+							},
+						],
+						default: '',
+						description: 'Whether the original filename appears in the public URL',
+					},
+				],
 			},
 			// Get/Delete fields
 			{
@@ -179,28 +184,32 @@ export class FilePost implements INodeType {
 			},
 			// List fields
 			{
-				displayName: 'Page',
-				name: 'page',
-				type: 'number',
-				default: 1,
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						operation: ['list'],
 					},
 				},
-				description: 'Page number',
-			},
-			{
-				displayName: 'Per Page',
-				name: 'perPage',
-				type: 'number',
-				default: 50,
-				displayOptions: {
-					show: {
-						operation: ['list'],
+				options: [
+					{
+						displayName: 'Page',
+						name: 'page',
+						type: 'number',
+						default: 1,
+						description: 'Page number',
 					},
-				},
-				description: 'Number of results per page (max 100)',
+					{
+						displayName: 'Per Page',
+						name: 'perPage',
+						type: 'number',
+						default: 50,
+						description: 'Number of results per page (max 100)',
+					},
+				],
 			},
 		],
 	};
@@ -228,8 +237,14 @@ export class FilePost implements INodeType {
 
 					const formData = new FormData();
 					formData.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }), fileName);
-					const expiresIn = this.getNodeParameter('expiresIn', i) as string;
-					const filenameMode = this.getNodeParameter('filenameMode', i) as string;
+					const additionalOptions = this.getNodeParameter('additionalOptions', i, {}) as {
+						expiresIn?: string;
+						filenameMode?: string;
+					};
+					const expiresIn =
+						additionalOptions.expiresIn ?? (this.getNodeParameter('expiresIn', i, '') as string);
+					const filenameMode =
+						additionalOptions.filenameMode ?? (this.getNodeParameter('filenameMode', i, '') as string);
 					if (expiresIn) formData.append('expires_in', expiresIn);
 					if (filenameMode) formData.append('filename_mode', filenameMode);
 
@@ -241,14 +256,20 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any, pairedItem: { item: i } });
+					returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
 
 				} else if (operation === 'uploadBase64') {
 					const data = this.getNodeParameter('base64Data', i) as string;
 					const filename = this.getNodeParameter('fileName', i) as string;
 					const contentType = this.getNodeParameter('contentType', i) as string;
-					const expiresIn = this.getNodeParameter('expiresIn', i) as string;
-					const filenameMode = this.getNodeParameter('filenameMode', i) as string;
+					const additionalOptions = this.getNodeParameter('additionalOptions', i, {}) as {
+						expiresIn?: string;
+						filenameMode?: string;
+					};
+					const expiresIn =
+						additionalOptions.expiresIn ?? (this.getNodeParameter('expiresIn', i, '') as string);
+					const filenameMode =
+						additionalOptions.filenameMode ?? (this.getNodeParameter('filenameMode', i, '') as string);
 					const body: Record<string, string> = {
 						data_base64: data,
 						filename,
@@ -265,11 +286,16 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any, pairedItem: { item: i } });
+					returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
 
 				} else if (operation === 'list') {
-					const page = this.getNodeParameter('page', i) as number;
-					const perPage = this.getNodeParameter('perPage', i) as number;
+					const additionalOptions = this.getNodeParameter('additionalOptions', i, {}) as {
+						page?: number;
+						perPage?: number;
+					};
+					const page = additionalOptions.page ?? (this.getNodeParameter('page', i, 1) as number);
+					const perPage =
+						additionalOptions.perPage ?? (this.getNodeParameter('perPage', i, 50) as number);
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'GET',
@@ -278,7 +304,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any, pairedItem: { item: i } });
+					returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
 
 				} else if (operation === 'get') {
 					const fileId = this.getNodeParameter('fileId', i) as string;
@@ -289,7 +315,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any, pairedItem: { item: i } });
+					returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
 
 				} else if (operation === 'delete') {
 					const fileId = this.getNodeParameter('fileId', i) as string;
@@ -300,7 +326,7 @@ export class FilePost implements INodeType {
 						json: true,
 					});
 
-					returnData.push({ json: response as any, pairedItem: { item: i } });
+					returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
 				}
 			} catch (error) {
 				if (this.continueOnFail()) {
