@@ -209,7 +209,8 @@ export class FilePost implements INodeType {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
 		const operation = this.getNodeParameter('operation', 0) as string;
-		const baseUrl = 'https://filepost.dev/v1';
+		const apiBaseUrl = 'https://filepost.dev/v1';
+		const uploadBaseUrl = 'https://upload.filepost.dev/v1';
 
 		for (let i = 0; i < items.length; i++) {
 			try {
@@ -234,7 +235,7 @@ export class FilePost implements INodeType {
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'POST',
-						url: `${baseUrl}/upload`,
+						url: `${uploadBaseUrl}/upload`,
 						body: formData,
 						headers: { 'X-FilePost-Integration': 'n8n' },
 						json: true,
@@ -258,7 +259,7 @@ export class FilePost implements INodeType {
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'POST',
-						url: `${baseUrl}/upload/base64`,
+						url: `${uploadBaseUrl}/upload/base64`,
 						body,
 						headers: { 'X-FilePost-Integration': 'n8n' },
 						json: true,
@@ -272,7 +273,7 @@ export class FilePost implements INodeType {
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'GET',
-						url: `${baseUrl}/files`,
+						url: `${apiBaseUrl}/files`,
 						qs: { page, per_page: perPage },
 						json: true,
 					});
@@ -284,7 +285,7 @@ export class FilePost implements INodeType {
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'GET',
-						url: `${baseUrl}/files/${fileId}`,
+						url: `${apiBaseUrl}/files/${fileId}`,
 						json: true,
 					});
 
@@ -295,7 +296,7 @@ export class FilePost implements INodeType {
 
 					const response = await this.helpers.httpRequestWithAuthentication.call(this, 'filePostApi', {
 						method: 'DELETE',
-						url: `${baseUrl}/files/${fileId}`,
+						url: `${apiBaseUrl}/files/${fileId}`,
 						json: true,
 					});
 

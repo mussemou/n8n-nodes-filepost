@@ -2,7 +2,7 @@
 
 This is the verified n8n Cloud community node for [FilePost](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=readme_intro) — a file upload API that gives you instant public CDN URLs.
 
-Upload any file from your n8n workflow and get back a permanent public URL. No S3 buckets, no storage config.
+Upload any file from your n8n workflow and get back a public URL. The link stays up until you delete the file, or until the expiry you set. No S3 buckets, no storage config.
 
 ## Operations
 
@@ -19,7 +19,7 @@ Upload any file from your n8n workflow and get back a permanent public URL. No S
 You need a FilePost API key. [Create one free on the n8n setup page](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=credential_setup).
 
 1. Open the [FilePost n8n setup page](https://filepost.dev/integrations/n8n?utm_source=n8n&utm_medium=package&utm_campaign=n8n_node&utm_content=credential_setup)
-2. Enter your email to get a free API key
+2. Enter your email to get a free API key, then confirm the email we send you
 3. In n8n, go to **Credentials** > **New** > **FilePost API**
 4. Paste your API key
 
@@ -78,9 +78,12 @@ Use **Upload Base64** when an AI, webhook, or database node returns a base64 str
 
 | Plan | Price | Uploads/mo | Max File Size |
 |------|-------|-----------|---------------|
-| Free | $0 | 15 immediately / 50 after email verification | 50MB |
+| Free | $0 | 15 | 50MB |
+| Lite | $4/mo | 300 | 100MB |
 | Starter | $9/mo | 1,500 | 200MB |
 | Pro | $29/mo | 7,500 | 500MB |
+
+The Free plan needs a verified email address. Before you verify, you can make one test upload of up to 10MB, and that file is temporary. Current plans: [filepost.dev](https://filepost.dev/#pricing).
 
 ## Links
 
