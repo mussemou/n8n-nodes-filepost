@@ -211,6 +211,52 @@ export class FilePost implements INodeType {
 					},
 				],
 			},
+			// Settings saved by 0.2.3 and older. n8n drops values of fields that are not declared,
+			// so these stay declared (hidden) to keep expiry and paging working in existing workflows.
+			{
+				displayName: 'Expiry (Legacy)',
+				name: 'expiresIn',
+				type: 'hidden',
+				default: '',
+				displayOptions: {
+					show: {
+						operation: ['upload', 'uploadBase64'],
+					},
+				},
+			},
+			{
+				displayName: 'Filename in URL (Legacy)',
+				name: 'filenameMode',
+				type: 'hidden',
+				default: '',
+				displayOptions: {
+					show: {
+						operation: ['upload', 'uploadBase64'],
+					},
+				},
+			},
+			{
+				displayName: 'Page (Legacy)',
+				name: 'page',
+				type: 'hidden',
+				default: 1,
+				displayOptions: {
+					show: {
+						operation: ['list'],
+					},
+				},
+			},
+			{
+				displayName: 'Per Page (Legacy)',
+				name: 'perPage',
+				type: 'hidden',
+				default: 50,
+				displayOptions: {
+					show: {
+						operation: ['list'],
+					},
+				},
+			},
 		],
 	};
 

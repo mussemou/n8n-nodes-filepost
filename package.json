@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-filepost",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Turn n8n binary or base64 files into public CDN URLs with FilePost.",
   "keywords": [
     "n8n-community-node-package",
